@@ -1,0 +1,63 @@
+\section{Clustering the observed breakthrough paths}
+\subsection{A fixed seven-day profile window}
+For actual breakthroughs, let $T$ be the first Top 50 day. We observe $T,\ldots,T+6$, giving every track the same follow-up length. For late breakthroughs this window can extend beyond day 28, using extra raw chart dates purely for retrospective profiling. All 440 formal-analysis breakthroughs have complete seven-day profile windows; 20 of the 103 evaluation breakthroughs require dates beyond day 28.
+
+The four indicators measure timing, continuity, depth and off-chart share,
+\begin{align}
+b&=(T-8)/20,\\
+c&=\text{longest consecutive Top 50 run in }[T,T+6]\ /\ 7,\\
+d&=(50-\text{best rank in }[T,T+6])/49,\\
+o&=\text{days absent from Top 200 in }[T,T+6]\ /\ 7.
+\end{align}
+Higher values have different meanings across dimensions. The largest absolute pairwise Spearman correlation in the development population is 0.497, so the indicators have related but distinct roles.
+
+\subsection{Fit earlier centers and assign later tracks}
+We standardize the four indicators using the 337 breakthroughs from final training and the 2023 period. K-means minimizes within-cluster squared distance,
+\begin{equation}
+\min_{\mu_1,\ldots,\mu_K}\sum_{i=1}^{337}\min_k\|\mathbf z_i-\mu_k\|_2^2.
+\end{equation}
+We use 30 initializations, seed 42 and $K=2,\ldots,5$. Every cluster must contain at least $\max(10,\lceil .05N\rceil)=17$ tracks. Stability uses 50 independent 80\% subsets. Each subset refits its scaler and centers, then the resulting assignments over the original development cohort are compared using adjusted Rand index (ARI).
+
+An eligible solution requires median ARI at least 0.7. We choose the smallest eligible $K$ within 0.02 of the best silhouette. Three clusters have silhouette 0.374, median ARI 0.986 and sizes 56, 111 and 170. The scaler and centers are fixed before assigning the 103 later breakthroughs. PCA is used only for two-dimensional display in the supplied analysis.
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth]{cluster_selection.png}
+\caption{Development-only selection. Stability shows median ARI and interquartile ranges across 50 subsets. The three-cluster solution has the highest silhouette and strong resampling stability.}\label{fig:k}
+\end{figure}
+
+\subsection{Profiles and their interpretation}
+Table~\ref{tab:profiles} describes the fitted groups and their sizes in the later evaluations. Across all 440 assigned breakthroughs, the sustained profile contains 229 tracks, of which 198 (86.5\%) are in the Top 50 on every profile day. The threshold-fluctuation profile has median best rank 44. The special high-exit profile has median four days absent from the Top 200.
+
+\begin{table}[htbp]\centering\small
+\caption{Profile medians computed on the 337 earlier breakthroughs; later counts use fixed-center assignments.}\label{tab:profiles}
+\begin{tabularx}{\linewidth}{@{}Yrrrrrr@{}}\toprule
+Profile & Earlier $n$ & Median $T$ & Run/7 & Best rank & 2024 $n$ & 2025--26 $n$\\\midrule
+Special high-exit & 56 & 23 & 2/7 & 35 & 2 & 1\\
+Threshold fluctuation & 111 & 16 & 3/7 & 45 & 17 & 24\\
+One-week sustained & 170 & 14 & 7/7 & 31 & 27 & 32\\\bottomrule
+\end{tabularx}
+\end{table}
+The special high-exit group needs care. In development, 45 of its 56 tracks first break through on 20--26 December. Ten have a possible alternative-ID observation with matching title and artist during an off-chart date. These flags suggest calendar or version-level measurement effects. They do not establish the reason for disappearance. We keep the track-ID unit and describe the observed pattern.
+
+Ward clustering gives ARI 0.861 relative to the main development partition. Using the normalized indicators without z-scaling gives ARI 0.881. Excluding possible alternative-ID cases preserves the solution closely. Excluding the December period reduces the high-exit group below the minimum-size rule in a refit. The special group is therefore sensitive to calendar composition.
+\begin{figure}[htbp]\centering
+\includegraphics[width=.95\linewidth]{cluster_profiles.pdf}
+\caption{Top 50 presence aligned to first entry, for all 440 breakthroughs assigned to fixed centers. Group sizes are 59, 152 and 229. The curves describe observed chart persistence.}\label{fig:profiles}
+\end{figure}
+\FloatBarrier
+\section{Connecting profiles to prediction errors}
+Every official prediction is retained in a one-row-per-ID table. We match the 1,650 predictions to outcomes and assign profiles to all 103 actual breakthroughs. The classifier detects 57 and misses 46 across the two evaluation periods.
+
+Recall for the sustained profile is 21/27 in 2024 and 17/32 in 2025--2026. The threshold-fluctuation profile has recall 10/17 and 8/24. The high-exit group contains only three evaluation tracks, so its separate recall is highly uncertain. Of the 46 missed breakthroughs, 21 belong to the sustained profile. Sixteen missed tracks have seven consecutive Top 50 days. A missing day-7 alert can therefore conceal a substantial later success.
+\begin{figure}[htbp]\centering
+\includegraphics[width=.94\linewidth]{profile_recall.png}
+\caption{Logistic recall within each observed profile. Labels show detections over actual breakthroughs. The special profile has denominators of only two and one.}\label{fig:profile_recall}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.94\linewidth]{timing.png}
+\caption{Day-7 logistic recall by first breakthrough week, with Wilson 95\% intervals. Later entry groups are harder to detect in both evaluations.}\label{fig:timing}
+\end{figure}
+
+Twenty-three of the 46 missed breakthroughs first enter during days 22--28, although that week contains only 28 of the 103 actual breakthroughs. Stratifying the profiles by first-entry week creates small cells, but the timing pattern remains visible in the larger groups. These categories use future information to interpret saved predictions.
+
+False alerts also show structure. In 2024, five of 18 false alerts later reach ranks 51--60 and ten reach 61--100. In 2025--2026, 11 of 35 reach 51--60 and 19 reach 61--100. Some alerts approach the threshold but still count as errors under the declared definition. The Days -- NOTION Remix illustrates a late successful climb missed at day 7; Morena illustrates an alerted track with future best rank 59.
+

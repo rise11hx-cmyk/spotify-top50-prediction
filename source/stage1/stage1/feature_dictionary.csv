@@ -1,0 +1,30 @@
+﻿group,feature,definition,source_days,input_role
+position,day7_rank,Actual day-7 chart rank. Blank when off-chart.,1–7,core
+position,first_rank,Rank on the first observed chart day.,1–7,core
+position,best_rank,Minimum observed rank on days 1–7.,1–7,core
+position,day7_log_streams,log(1 + observed streams) on day 7.,1–7,core
+position,mean_log_streams,Mean log(1 + observed streams) across on-chart days 1–7.,1–7,core
+momentum,rank_gain,Day-1 rank minus day-7 rank. Positive means improvement.,1–7,core
+momentum,rank_speed,"Negative OLS slope of observed ranks on day number, days 1–7.",1–7,core
+momentum,rank_recent_speed,"Negative OLS slope of observed ranks, days 5–7.",1–7,core
+momentum,rank_acceleration,Recent rank improvement slope minus the days 1–3 improvement slope.,1–7,core
+momentum,stream_speed,"OLS slope of log(1 + streams), days 1–7.",1–7,core
+momentum,stream_recent_speed,"OLS slope of log(1 + streams), days 5–7.",1–7,core
+momentum,stream_recent_growth,Day-7 observed streams divided by day-5 observed streams minus 1.,1–7,core
+threshold,q_day7,Day-7 observed streams divided by that date’s rank-50 streams.,1–7,core
+threshold,q_speed,"OLS slope of q, days 1–7.",1–7,core
+threshold,q_recent_speed,"OLS slope of q, days 5–7.",1–7,core
+stability,day7_offchart,"1 if absent from a complete day-7 Top200 table, 0 otherwise.",1–7,core
+stability,improving_pair_ratio,Share of comparable adjacent calendar-day pairs with a rank improvement.,1–7,core
+stability,onchart_days,Number of on-chart observations in days 1–7.,1–7,core
+stability,longest_streak,Longest uninterrupted run of on-chart days in days 1–7.,1–7,core
+stability,exit_count,Number of adjacent on-chart to off-chart transitions in days 1–7.,1–7,core
+stability,rank_std,Sample standard deviation of observed first-week ranks (ddof=1).,1–7,core
+stability,log_stream_std,Sample standard deviation of observed log(1 + streams) (ddof=1).,1–7,core
+stability,early_valid_n,On-chart observations on days 1–3.,1–7,core
+stability,recent_valid_n,On-chart observations on days 5–7.,1–7,core
+stability,comparable_pairs,Number of adjacent calendar-day pairs where both ranks are observed.,1–7,core
+gap_extension,gap_d7,Negative log(q) on day 7. A positive value is a deficit relative to rank 50.,1–7,optional
+gap_extension,gap_days_to_close,"When slope(log(q)) > 0 and day-7 q is observed, min(60, deficit/max(slope, 0.0001)).",1–7,optional
+gap_extension,gap_recent_acceleration,Slope of log(q) in days 5–7 minus the slope in days 1–3.,1–7,optional
+gap_extension,gap_threshold_speed,"OLS slope of log(rank-50 streams), days 5–7, over the full daily chart.",1–7,optional

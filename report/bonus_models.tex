@@ -1,0 +1,24 @@
+\section{Recent Tabular Models at Day 7}\label{sec:bonus_models}
+
+Bonus r1 extends the same prediction task to two recent tabular approaches. TabM trains 16 implicit ensemble members on the 5,960 B tracks, with shared parameters and member-specific scaling. Its final score averages member probabilities. A matched-width multilayer perceptron controls for the value of the ensemble architecture in this implementation. TabICLv2 applies the authors' fixed pretrained checkpoint and eight preprocessing ensemble views. Its context contains the B feature rows and labels. It does not update the pretrained weights or use labels from C, D or E as context. The checkpoint was released in 2026, so its 2024 evaluation is a retrospective replay. Both approaches use the same 25 first-week predictors, data splits and independent C-cutoff rule \cite{tabm,tabicl}.
+
+\begin{table}[htbp]\centering\small
+\caption{Frozen Bonus r1 scores. Counts are true positives (TP) and false positives (FP) at each model's own C cutoff. Neither model family is chosen from these evaluations.}
+\label{tab:bonus_d7}
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+&\multicolumn{4}{c}{2024}&\multicolumn{4}{c}{2025--2026}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Method&AP&F1&TP&FP&AP&F1&TP&FP\\\midrule
+Logistic regression & .729 & .667 & 32 & 18 & .464 & .427 & 25 & 35\\
+Matched-width MLP & .651 & .646 & 31 & 19 & .400 & .430 & 26 & 38\\
+TabM & .669 & .637 & 29 & 16 & .436 & .449 & 24 & 26\\
+TabICLv2 & .672 & .612 & 26 & 13 & .473 & .451 & 23 & 22\\\bottomrule
+\end{tabular}
+\end{table}
+
+The models give different alert and ranking results. Later TabICLv2 AP exceeds logistic regression by 0.009, with a paired 95\% month-resampling interval of $[-.029,.058]$. The adjacent two-month interval is $[-.027,.061]$. Later TabM AP is lower by 0.028, with an interval of $[-.070,.031]$. Both new models have slightly higher later F1, although at their cutoffs they find fewer breakthrough tracks. They produce fewer false alerts. The 2024 point estimates favor logistic regression on both AP and F1. These data support no stable gain across periods.
+
+TabM's mean individual-member AP in the later period is 0.417, while averaging its scores before ranking gives 0.436. The TabM-minus-MLP AP difference is 0.019 in 2024 and 0.037 in the later period. Their 2,000-draw paired intervals span zero. Two additional TabM seeds and the released cutoff sensitivity preserve the distinction between ranking and alert decisions. For the primary seed, omitting C months in the threshold sensitivity gives between 28 and 50 later alerts, with F1 between 0.400 and 0.449. This sensitivity changes C's cutoff fit while keeping the B model fixed. It illustrates how 35 positive validation tracks can produce noticeable variation in the alert policy.
+
+The archived outputs include context, trained and pretrained weights or their pinned download, row-level scores and model checks. The controlled study that follows uses logistic regression and gradient boosting because they let us manipulate representations and timing at a modest, matched tuning budget. It complements the original neural and foundation model runs without redefining them.
+\FloatBarrier

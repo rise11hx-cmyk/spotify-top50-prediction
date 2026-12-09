@@ -1,0 +1,109 @@
+{
+  "source_sha256": "9f4da1e63c5d572a63742412a74dd95290b65ecd4601c1f88fe7e659aff43834",
+  "source_version": 173,
+  "raw_rows": 722195,
+  "track_ids": 12517,
+  "date_start": "2017-01-01",
+  "date_end": "2026-11-20",
+  "complete_dates": 3606,
+  "partial_dates": 5,
+  "absent_dates": 0,
+  "incomplete_details": [
+    {
+      "date": "2024-05-19",
+      "status": "partial",
+      "rows": 199,
+      "missing_ranks": "163"
+    },
+    {
+      "date": "2024-05-20",
+      "status": "partial",
+      "rows": 199,
+      "missing_ranks": "158"
+    },
+    {
+      "date": "2024-05-21",
+      "status": "partial",
+      "rows": 199,
+      "missing_ranks": "151"
+    },
+    {
+      "date": "2024-05-22",
+      "status": "partial",
+      "rows": 199,
+      "missing_ranks": "46"
+    },
+    {
+      "date": "2024-06-04",
+      "status": "partial",
+      "rows": 199,
+      "missing_ranks": "49"
+    }
+  ],
+  "missing_track_names": 20,
+  "missing_artist_names": 20,
+  "metadata_timing": "Source catalog is a snapshot; names/credits are identifiers for interpretation, not main model features.",
+  "eligibility_counts": {
+    "eligible": 8446,
+    "already_top50": 3434,
+    "washout": 481,
+    "incomplete_chart": 102,
+    "incomplete_followup": 54
+  },
+  "analysis_songs": 8446,
+  "positives": 450,
+  "split_counts": [
+    {
+      "split": "B",
+      "n": 5960,
+      "positives": 302,
+      "sustained": 208,
+      "first_prediction": "2017-04-09T00:00:00.000",
+      "last_prediction": "2022-12-10T00:00:00.000",
+      "last_label": "2022-12-31T00:00:00.000"
+    },
+    {
+      "split": "C",
+      "n": 687,
+      "positives": 35,
+      "sustained": 26,
+      "first_prediction": "2023-01-01T00:00:00.000",
+      "last_prediction": "2023-12-09T00:00:00.000",
+      "last_label": "2023-12-30T00:00:00.000"
+    },
+    {
+      "split": "D",
+      "n": 571,
+      "positives": 46,
+      "sustained": 33,
+      "first_prediction": "2024-01-01T00:00:00.000",
+      "last_prediction": "2024-12-09T00:00:00.000",
+      "last_label": "2024-12-30T00:00:00.000"
+    },
+    {
+      "split": "E",
+      "n": 1079,
+      "positives": 57,
+      "sustained": 44,
+      "first_prediction": "2025-01-01T00:00:00.000",
+      "last_prediction": "2026-10-30T00:00:00.000",
+      "last_label": "2026-11-20T00:00:00.000"
+    },
+    {
+      "split": "boundary",
+      "n": 149,
+      "positives": 10,
+      "sustained": 5,
+      "first_prediction": "2022-12-11T00:00:00.000",
+      "last_prediction": "2024-12-31T00:00:00.000",
+      "last_label": "2025-01-21T00:00:00.000"
+    }
+  ],
+  "first_week_offchart_rows": 29627,
+  "future_offchart_rows": 132004,
+  "older_source_comparison": {
+    "compared_rows": 378800,
+    "same_id": 374673,
+    "same_streams": 376257
+  }
+}

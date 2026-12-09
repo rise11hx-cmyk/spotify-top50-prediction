@@ -1,0 +1,29 @@
+\section{Prediction results}
+\begin{table}[htbp]\centering\small
+\caption{Seven frozen methods. There are 46 actual breakthroughs among 571 tracks in 2024, and 57 among 1,079 in 2025--2026.}\label{tab:models}
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+&\multicolumn{4}{c}{2024}&\multicolumn{4}{c}{2025--2026}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Method&TP&FP&F1&AP&TP&FP&F1&AP\\\midrule
+Day-7 rank&34&34&.596&.631&32&84&.370&.412\\
+Decision tree&33&27&.623&.467&32&72&.398&.233\\
+Gaussian naive Bayes&40&67&.523&.364&41&149&.332&.200\\
+Nearest neighbors&26&14&.605&.618&22&30&.404&.403\\
+Logistic regression&32&18&.667&.729&25&35&.427&.464\\
+Random forest&30&11&.690&.675&20&26&.388&.456\\
+Histogram boosting&33&21&.660&.677&29&54&.414&.427\\\bottomrule
+\end{tabular}
+\end{table}
+Random forest has the highest 2024 F1, with 30 detections and 11 false alerts. Logistic regression has the highest 2025--2026 F1 and the highest AP in both periods. We keep the model selected through earlier validation. All seven methods have lower F1 in the later period.
+
+The selected logistic classifier detects 32 of 46 breakthroughs in 2024 and 25 of 57 in 2025--2026. Precision falls from 0.640 to 0.417 and recall from 0.696 to 0.439. Gaussian naive Bayes finds the most breakthroughs in each period but also issues the most false alerts. Thus, a detection count alone is insufficient for choosing a method.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{model_comparison.pdf}
+\caption{F1 at each method's frozen 2023 cutoff and AP across its score ranking. Higher values are better. Both measures are recomputed from the seven-model result table.}\label{fig:models}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.88\linewidth]{confusion.png}
+\caption{Logistic regression's observed outcomes in rows and day-7 decisions in columns. The bottom-left cells contain the 14 and 32 missed breakthroughs. All scored tracks are included.}\label{fig:cm}
+\end{figure}
+\FloatBarrier

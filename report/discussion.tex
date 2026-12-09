@@ -1,0 +1,46 @@
+\section{Discussion and conclusion}
+\subsection{What explains the limited gains?}
+The day-7 comparison suggests that a flexible model's advantage depends on what the input already expresses. When the features are seven daily measurements, histogram boosting has higher point estimates of average precision than logistic regression in both evaluation periods. When both models receive the engineered trend, threshold and stability summaries, the ordering reverses. This result supports feature representation as one explanation for the strength of the linear baseline. It concerns the particular logistic and boosting models in the controlled study. The TabM and TabICLv2 comparisons establish a lack of consistent gains under the original inputs and evaluation design. They cannot establish that changing representation would have the same effect on either model.
+
+The information available at the decision date also matters. Late breakthroughs include sustained successes that the first-week model misses, so a missed alert cannot be understood simply as a short-lived entry. On a fixed day-14 risk set, replacing old observations with a recent seven-day window improves ranking in the later period. The model comparison changes with representation, and the daily-input advantage for boosting reverses at day 21. This distinguishes the question of choosing a model from the question of deciding when to observe. The training-size and class-weight checks give little evidence that either change alone explains the original ordering.
+
+\subsection{Limits of inference}
+The charts observe only the Top 200 and use track IDs as the unit. Exact off-chart ranks and streams remain unknown. The wash-in reduces uncertainty about first entry, but earlier unobserved appearances remain possible. Different release IDs can represent related recordings. We have no direct measures of playlist placement, promotion, social-media activity or listener networks, so chart patterns cannot identify the cause of a surge.
+
+Only 35 positives are available for cutoff selection. Prevalence differs between the evaluation periods, and the later period spans almost two calendar years. The performance decline is an observed temporal difference whose cause remains unresolved. Feature checks, profile revisions and timing extensions were developed with knowledge of prior errors. A subsequent untouched period with a frozen protocol would give a stronger prospective assessment.
+
+The project connects time-ordered classification with descriptive clustering. Its contributions are a reproducible chart-entry target, a post-entry window of equal length across tracks, linkage from early predictions to outcomes, and a controlled comparison of feature representation and information age. We apply existing classification algorithms, k-means and landmarking; the contribution lies in how the study uses them to compare decisions on the same chart population.
+
+\subsection{Contributions}
+\begin{table}[htbp]\centering\small
+\caption{Team contributions. Each member contributed one third.}
+\begin{tabularx}{\linewidth}{@{}lp{11mm}Y@{}}\toprule
+Member & Share & Main responsibilities\\\midrule
+Hu Xing & $1/3$ & Archive preparation, cohort, first-week features; recent tabular-model and repeated-alert studies.\\
+Gao Xiaohan & $1/3$ & Seven-method prediction study, forward validation, cutoff selection, later evaluation and classifier error analysis.\\
+Lin Yanze & $1/3$ & Fixed seven-day profiles, clustering checks and linkage to detected and missed outcomes.\\\bottomrule
+\end{tabularx}
+\end{table}
+The post-presentation explanatory study is presented as joint project work. The table records the confirmed individual responsibilities and one-third shares.
+
+\subsection{Conclusion}
+The results support a first-week model with explicit chart features as a strong baseline for early warning. More recent inputs offer a way to find tracks that are hard to see at day 7. In the replay, this comes with more false alerts and shorter notice. When policies issue the same number of alerts, a preference for more notice can reverse the preferred strategy. A deployment test should specify the alert budget and minimum useful notice in advance, then evaluate both forecasts and policy on an untouched future period.
+
+\FloatBarrier
+\begin{thebibliography}{99}
+\bibitem{shulman} B. Shulman, A. Sharma and D. Cosley. \emph{Predictability of Popularity: Gaps between Prediction and Understanding}. ICWSM, 2016. \url{https://arxiv.org/abs/1603.09436}.
+\bibitem{spotifyforecast} I. J. Cabansag and P. Ntegeka. \emph{Prediction of Spotify Chart Success Using Audio and Streaming Features}. 2025. \url{https://arxiv.org/abs/2508.11632}.
+\bibitem{sklearn} Scikit-learn developers. \emph{Ensembles and histogram-based gradient boosting}. Software documentation. \url{https://scikit-learn.org/stable/modules/ensemble.html}.
+\bibitem{tabm} Y. Gorishniy, A. Kotelnikov and A. Babenko. \emph{TabM: Advancing Tabular Deep Learning with Parameter-Efficient Ensembling}. ICLR, 2025. Official implementation, \url{https://github.com/yandex-research/tabm}.
+\bibitem{tabicl} J. Qu, D. Holzm\"uller, G. Varoquaux and M. Le Morvan. \emph{TabICLv2: A Better, Faster, Scalable, and Open Tabular Foundation Model}. ICML, 2026. \url{https://arxiv.org/abs/2602.11139}.
+\bibitem{landmark} H. C. van Houwelingen. \emph{Dynamic Prediction by Landmarking in Event History Analysis}. Scandinavian Journal of Statistics, 34, 70--85, 2007. \url{https://doi.org/10.1111/j.1467-9469.2006.00529.x}.
+\bibitem{dataset} G. L\'opez Gil. \emph{Spotify Charts Daily Updated}, supplied version-173 Global archive. \url{https://www.kaggle.com/datasets/gonzalopezgil/spotify-charts-daily-updated}. Archive hash accompanies the code.
+
+\bibitem{grinsztajn} L. Grinsztajn, E. Oyallon and G. Varoquaux. \emph{Why do tree-based models still outperform deep learning on typical tabular data?} NeurIPS, 2022. \url{https://arxiv.org/abs/2207.08815}.
+\bibitem{mcelFresh} D. McElfresh et al. \emph{When Do Neural Nets Outperform Boosted Trees on Tabular Data?} NeurIPS, 2023. \url{https://arxiv.org/abs/2305.02997}.
+\bibitem{saito} T. Saito and M. Rehmsmeier. \emph{The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets}. PLOS ONE 10(3), 2015. \url{https://doi.org/10.1371/journal.pone.0118432}.
+\bibitem{datasetshift} J. Qui\~nonero-Candela, M. Sugiyama, A. Schwaighofer and N. D. Lawrence, eds. \emph{Dataset Shift in Machine Learning}. MIT Press, 2009. \url{https://doi.org/10.7551/mitpress/9780262170055.001.0001}.
+\bibitem{calibration} B. Van Calster, D. J. McLernon, M. van Smeden, L. Wynants and E. W. Steyerberg. \emph{Calibration: the Achilles heel of predictive analytics}. BMC Medicine 17, 230, 2019. \url{https://doi.org/10.1186/s12916-019-1466-7}.
+\bibitem{project} STAT 4073 Fall 2026 Project 2 requirements; supplied Stage 1, Stage 2 and Part 3 source and result archives; \emph{STAT4073\_Final\_V2.pptx}, slides 25--33; Bonus r1, 27 November 2026.
+\end{thebibliography}
+

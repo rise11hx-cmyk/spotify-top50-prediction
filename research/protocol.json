@@ -1,0 +1,20 @@
+{
+  "study": "Understanding the Limited Gains from Model Complexity",
+  "design": "Retrospective follow-up after the presentation. Original D/E outcomes were already studied. The protocol is recorded before fitting these follow-up models.",
+  "seed": 407312,
+  "landmarks": [7, 14, 21],
+  "primary_metric": "average precision",
+  "fitting": "Select separately per model, input and landmark on four forward B folds (2019–2022), with full D28 outcome before each validation-year start. Equal three-setting search budgets. Refit on B and select an F1 threshold on C, highest threshold on a tie.",
+  "lr_C": [0.1, 1, 10],
+  "hgb_max_leaf_nodes": [7, 15, 31],
+  "feature_cells": ["daily", "engineered", "both"],
+  "timing": "At D14 and D21 use exactly the same event-free IDs and remaining-by-D28 label. Both inputs provide seven consecutive days with the same columns. Compare frozen D1–D7 information with the latest seven days. Separate B/C fitting and cutoff selection for each cell. Earlier alerts are not used to filter these diagnostic risk sets.",
+  "training_size_fractions": [0.25, 0.5, 1],
+  "training_size_replicates": 8,
+  "subsampling": "Nested B subsets within entry year by outcome. Use shared draws and the B-fold-selected full-B settings. A diagnostic of data amount under this sampling and regularization scheme, not an extrapolation to unlimited data.",
+  "bootstrap_draws": 3000,
+  "bootstrap_block_months": [1, 2],
+  "intervals": "Paired 95% percentile intervals; calendar-month blocks by original D7 enrollment month, including empty months, circular moving blocks for length 2. Condition on selected models, training data, thresholds and observed periods. Reject draws lacking either class.",
+  "sensitivity": "Common class weight 2 (instead of unweighted) for D7 engineered models, settings fixed. Also recompute AP at C prevalence. Report D and E separately.",
+  "guardrails": "Month bootstrap intervals do not test equivalence. Differences across periods do not identify causes. No additional candidate models will be selected from D/E results."
+}

@@ -1,0 +1,52 @@
+\section{Dynamic Observation, Notice and Alert Cost}\label{sec:operations}
+
+\subsection{A fixed deadline and separate decisions}
+Changing the model at D7 leaves the observation window fixed. A different intervention is to inspect the charts again for tracks still outside the Top 50. Landmarking motivates fitting or applying a forecast to the remaining risk set \cite{landmark}. Bonus r1 starts from the original logistic alerts at D7 and considers D14 and D21 among tracks that have never reached the Top 50 and have not yet been alerted. The stacked ridge-logistic model uses current and recent rank, chart presence and proximity to the same-day threshold, with shared slopes and landmark intercepts fitted on B. Each alert is counted once and must occur strictly before the first observed event. The target deadline remains D28.
+
+The primary policy sets separate C thresholds using an illustrative allowance of three extra alerts per 100 enrollments; later workloads can exceed or fall below that nominal rate when those thresholds are transferred. We compare with current rank, retained D7 score and spending the supplemental allocation upfront. Other allowances (1.5 and 6 per 100), C-month deletion, realized-volume matching and a reallocation of the original alert allowance show how results depend on workload. This is an operational policy test with an existing D7 starting rule. It differs from the conditional ranking experiment in Section~\ref{sec:complexity}, which holds the risk set fixed and never removes previous D7 alerts from that diagnostic set.
+
+\begin{table}[htbp]\centering\small
+\caption{Extra D14/D21 review under the primary frozen C rules. Lead is the median for newly detected tracks, measured in chart days.}
+\label{tab:operating_primary}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Period & Events & D7 hits & Weekly hits & Added FP & Added alerts & Added-hit lead\\\midrule
+2024 & 46 & 32 & 42 & 10 & 20 & 3\\
+2025--2026 & 57 & 25 & 42 & 31 & 48 & 2\\\bottomrule
+\end{tabular}
+\end{table}
+
+In the later period the weekly logistic policy raises recall from 0.439 to 0.737 and F1 from 0.427 to 0.509. Precision falls from 0.417 to 0.389. Its additional hits include nine sustained-profile tracks. First-entry weeks account for the gains: D7 detected 17/24, 6/15 and 2/18; with review the counts rise to 17/24, 11/15 and 14/18. \emph{The Days -- NOTION Remix} was ranked 122 on D7. It first received a D21 alert at rank 71 and reached rank 49 on D24. The three-day difference is between chart dates. The archive does not contain publication timestamps or the actual time a user could act.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\linewidth]{alert_case.pdf}
+\caption{The same track from Figure~\ref{fig:feature-example}, followed through D28. The horizontal band marks the Top 50 region of the plotted ranks. D7 and D14 produce no alert, and the expanded weekly policy issues one on D21. The first entry follows three chart days later. Source: archived Bonus r1 monitoring case and replay.}
+\label{fig:alert-case}
+\end{figure}
+
+\subsection{What happens at the same workload?}
+At the later period's realized 108 alerts, weekly logistic finds 42 events, weekly rank 43, an expanded D7 logistic policy 33 and an expanded D7 TabICLv2 policy 34. A requirement of at least seven chart days of notice changes the yields to 13, 13, 15 and 17. With 3,000 paired month draws the weekly logistic recall advantage over equal-volume upfront logistic is 0.158 ($[.017,.304]$) in the later period. Against weekly current rank it is $-.018$ ($[-.128,.061]$). These controls use the actual total known after the period. They address why a strategy found more songs under a given total cost; they do not prescribe a budget an analyst can know at D7.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.98\linewidth]{bonus_lead_time.pdf}
+\caption{Early detections as the minimum usable notice increases, for the later period's 57 breakthroughs. Each policy issues 108 alerts and retains the original D7 alerts. The comparison uses realized alert totals from Bonus r1.}
+\label{fig:lead_bonus}
+\end{figure}
+
+The alternative budget-reallocation experiment divides the original C alert allowance between D7 and follow-ups, without protecting all original D7 alerts. In the later period the updated policy finds 15 songs missed by the original rule and loses four of the old hits, for 36 total with 77 alerts. The current-rank version finds 34 with 65 alerts, against 25 with 60 for the original rule. This sensitivity uses fixed C cutoffs, so the actual alert totals are not equal outside C. It demonstrates what moving an existing allowance does to individual tracks.
+
+\subsection{An allowance earned in real time}
+The capacity experiment accrues whole supplemental slots at 0.03 per enrollment and never spends a slot before earning it. It retains the original D7 alerts and carries unspent credit forward within each period. In 2025--2026 the weekly logistic and weekly rank policies issue 32 and 30 supplemental alerts, respectively, and detect 11 and 14 additional breakthroughs. Their totals are 36 and 39, against 31 for either upfront rule. At seven days' notice weekly logistic and rank yield 12 and 13, compared with 14 for each upfront rule. Realized volumes differ because a policy can leave slots unused or miss a request while out of credit. The 1.5- and 6-per-100 sensitivities exhibit the same distinction between budget earned and spent.
+
+The continuous replay removes the year reset and uses all 1,795 IDs scoreable on D7 during 2024 through the end of the archive, including tracks excluded from formal evaluation. Among 1,763 mature tracks, weekly rank issues 165 alerts and anticipates 83 confirmed events. Expanded D7 logistic issues 147 and anticipates 70. At seven days of guaranteed notice the comparison is 27 versus 29. Weekly rank spends 52 of the 53 supplemental credits eventually earned, while expanded D7 logistic spends 32. This reflects both information and opportunities to spend the allowance.
+
+\subsection{Which outcomes can be known?}
+The formal prediction cohort excludes any track whose D1--D28 window has incomplete charts. At D7 we cannot know which future chart files will be complete. An enrollment audit admits all tracks scoreable on D7 and retains uncertainty over their labels. It finds 619 scoreable IDs in 2024, 48 beyond the formal 571. Only two later chart positions could contain unobserved Top 50 entries, and they cannot both be assigned to one track as an additional distinct hit. Combining observed events and feasible placements gives 48--50 actual breakthroughs. The 32 true alerts imply recall between 64.0\% and 66.7\%, versus 69.6\% in the formal cohort. In the later period, 32 extra tracks have immature follow-up; extending the analysis to all 1,111 scoreable IDs allows a wider recall interval of 29.1--45.9\%. These are identification bounds conditional on the known slots and incomplete follow-up, rather than sampling intervals. The continuous replay also distinguishes earliest possible from observed first hits to bound usable lead.
+
+\subsection{What rank and probability each measure}
+An accounting exercise holds each track's observed streams fixed and asks whether its later streams would cross either its D7 rank-50 stream count or the rank-50 stream count on the matching weekday in its first week. Of 103 actual later breakthroughs, 38 are below the former reference on their first Top 50 date and 29 are below the weekday-matched reference. For observed records we decompose a change in log relative streams into the track's own stream change and the daily barrier change. On complete off-chart days, the observed rank-200 count can be used as a conditional upper bound if the track remains chart-eligible. The no-bound calculation retains the unknown stream count. These replays show that a moving chart boundary changes the meaning of breakthrough. They cannot attribute the change to promotion or listener behavior.
+
+An alert score and an estimate of event probability have different uses. The calibration module fits an intercept-only and a two-parameter logistic map on C, compares them with a constant C-rate prediction and an algebraic inverse-weight adjustment for the weighted logistic model, and evaluates the resulting probabilities by Brier score, log loss and observed-to-expected event counts \cite{calibration}. In 2025--2026 the raw logistic scores sum to 105.4 predicted events and the two-parameter map reduces that to 48.7, against 57 observed. Brier error falls from 0.04989 to 0.03786. In 2024 the same map predicts 32.6 against 46 observed, compared with 64.5 from raw scores. Monotone calibration leaves AP and the alert identities at the correspondingly mapped cutoff unchanged. The probability evidence cautions against using an unchanged 2023 mapping as if the future prevalence and score calibration were known.
+
+\subsection{Research implications}
+An operator with a short response window can recover misses by revisiting tracks and accepting more alerts. When several days of preparation matter, a stronger conditional forecast at a later landmark can arrive too late. Across the r1 replay variants, simple current rank is a meaningful operational comparison. The controlled timing experiment clarifies why fresh information can improve ranking within a risk set; the policies show why that improvement does not automatically translate into more useful early warnings.
+\FloatBarrier

@@ -1,0 +1,194 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=22mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,array,microtype,xcolor,hyperref,fancyhdr,caption,placeins}
+\usepackage[T1]{fontenc}
+\definecolor{accent}{HTML}{126D72}
+\definecolor{ink}{HTML}{182B39}
+\definecolor{muted}{HTML}{53667B}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={Early Prediction of Spotify Global Top 50 Entry: An Empirical Study of Feature Representation, Model Complexity, and Dynamic Monitoring},
+  pdfauthor={Hu Xing, Gao Xiaohan, Lin Yanze}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted} Spotify Top 50 Prediction}\fancyhead[R]{\small\color{muted} STAT 4073}\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.15}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{figures/}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\file}[1]{\texttt{\small\detokenize{#1}}}
+\begin{document}
+\thispagestyle{empty}
+{\color{accent}\sffamily\bfseries\small STAT 4073 DATA MINING \hfill FALL 2026\par}
+\vspace{4mm}
+{\color{accent}\rule{\linewidth}{.8pt}\par}
+\vspace{6mm}
+{\color{ink}\sffamily\bfseries\LARGE Early Prediction of Spotify Global Top 50 Entry:\par}
+\vspace{1.5mm}
+{\color{ink}\sffamily\Large An Empirical Study of Feature Representation,\\
+Model Complexity, and Dynamic Monitoring\par}
+\vspace{5mm}
+{\color{muted}\sffamily Hu Xing \qquad Gao Xiaohan \qquad Lin Yanze\par}
+\vspace{3mm}
+\section*{Abstract}
+Can the first week of a track's chart history reveal a future Spotify Global Top 50 entry? The observation window comprises seven consecutive calendar days starting on the first visible Global Top 200 chart day, inclusive. We predict entry during days 8--28 among tracks that have yet to reach the Top 50. The formal cohort contains 8,297 track IDs and 440 breakthroughs. We compare seven methods under a temporal design, then cluster post-entry trajectories to identify what early alerts miss. The logistic regression selected by forward validation has F1 of 0.667 in 2024 and 0.427 in 2025--2026. Among 46 missed breakthroughs across the two evaluation periods, 21 belonged to the sustained profile. Neither TabM nor TabICLv2 delivers a consistent advantage over logistic regression.
+
+In a retrospective follow-up, histogram boosting leads logistic regression in average precision on the seven daily measurements in both periods, while logistic regression leads on summaries engineered from those same observations. This reversal points to representation as one reason for the original result. At the same day-14 landmark, replacing the first week with the latest seven days raises later-period boosting AP by 0.243. Its advantage over logistic regression depends on the representation and reverses at day 21 for daily inputs. Weekly review recovers 17 more of 57 later-period breakthroughs, at the cost of 31 extra false alerts and a median of two chart days of notice for the additional hits. Results distinguish the value of a model from the value and timing of its inputs.
+
+\begin{center}
+\includegraphics[width=\linewidth]{study_map.pdf}
+\end{center}
+\smallskip
+{\small\color{muted}Keywords\quad music charts, rare-event prediction, temporal validation, feature engineering, landmarking}
+
+\clearpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}
+A daily chart gives position in a competition that changes from one date to the next. A track climbing from rank 170 to 80 and one falling from 55 to 80 occupy the same rank at the decision point. Their recent momentum differs, and the streams needed to reach rank 50 may have changed during both climbs and declines. A useful forecast must turn those observations into a decision while there is still time to act.
+
+We first ask whether a track that is already visible in the Global Top 200 will reach the Top 50 within a fixed horizon. We then use the subsequent chart history to describe the kinds of breakthroughs the forecast misses. Those errors motivate a comparison with more complex tabular models and a controlled study of why their gains vary. Finally, we ask how much a later review can recover and how much notice remains when it does.
+
+Let day 1 be a Spotify track ID's first appearance visible in the supplied Global Top 200 archive. The observation window consists of seven consecutive calendar days, including day 1. An eligible ID has no Top 50 day during days 1--7. We score it after the day-7 chart becomes available and define
+\begin{equation}
+Y_i=\mathbb{1}\{\text{at least one rank }\leq50\text{ during days }8\text{--}28\}.
+\end{equation}
+An absent track on a complete Top 200 chart is known to be outside the Top 50. One qualifying future day is sufficient. A supplementary label requires three consecutive Top 50 days. The primary target above is used throughout prediction. First visible entry can differ from release date and from historical first entry. This is a task about tracks that have already charted.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=.98\linewidth]{prediction_clock.pdf}
+\caption{Study timeline. The frozen model issues a prediction after D7. The monitoring experiment may review still-eligible tracks after D14 and D21. An alert counts as useful only if it precedes the first qualifying entry. Diagram of the study design.}
+\label{fig:prediction-clock}
+\end{figure}
+
+The original forecasting results and Bonus r1 analyses are frozen. The controlled representation, information-age and learning-curve analyses were designed after the presentation, with knowledge of the earlier evaluation results. They use the same chronological split and address explanations within the study setting. The operational replay separately examines the consequences of acting on predictions under an alert budget.
+
+\section{Related work and methodological choices}
+Popularity forecasting depends on how success and the observation point are defined. Shulman, Sharma and Cosley \cite{shulman} find that early adoption speed can account for much of the predictive power in popularity tasks. This supports a careful treatment of time. We fix a seven-day observation window and a day-28 deadline, then compare methods on the same tracks.
+
+Cabansag and Ntegeka \cite{spotifyforecast} combine Spotify streaming and audio information to study chart success. Their work illustrates the use of classifiers in music data. Their target, region and evaluation design differ from ours, so their numerical scores serve as context rather than a direct benchmark.
+
+Our baseline models represent three course ideas. Trees partition the input space into groups with different class proportions. Naive Bayes compares class-conditional feature distributions. Nearest neighbors transfers outcomes from similar labeled tracks. Logistic regression gives a weighted score, and random forests average randomized trees. Histogram gradient boosting adds trees sequentially and bins numeric values during split search \cite{sklearn}.
+
+The Bonus experiments compare TabM, an ensemble of neural networks with shared parameters \cite{tabm}, with TabICLv2, a pretrained model that uses labeled examples as context \cite{tabicl}. The weekly replay uses landmarking to update predictions among tracks still awaiting an event \cite{landmark}. The post-presentation study manipulates feature representation and observation age to distinguish explanations for the limited gain at D7.
+
+\section{Dataset and preprocessing}
+\subsection{Archive audit and cohort construction}
+The main pipeline uses version 173 of the supplied chart archive \cite{dataset}. It contains 722,195 chart rows and 12,517 track IDs from 1 January 2017 to 20 November 2026. Each complete chart must contain ranks 1--200 exactly once and unique track IDs. There are 3,606 complete dates and five partial dates. The missing rank is 163, 158, 151, 46 or 49 on those five dates, respectively. We exclude every sample window touching a partial chart.
+
+A song can be absent from a complete chart, leaving its exact rank and streams unknown but its non-Top-50 status known. An incomplete chart makes absence inconclusive. We preserve that distinction when computing both predictors and labels. Table~\ref{tab:cohort} reconciles all exclusions.
+
+\begin{table}[htbp]\centering\small
+\caption{Cohort construction. All excluded IDs and reasons are saved.}\label{tab:cohort}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}\toprule
+Step & Removed & Remaining IDs\\\midrule
+Distinct archive track IDs & -- & 12,517\\
+Initial 90-day wash-in & 481 & 12,036\\
+Unfinished 28-day follow-up & 54 & 11,982\\
+Window touches an incomplete chart & 102 & 11,880\\
+At least one first-week Top 50 day & 3,434 & 8,446\\
+Outcome window crosses a temporal boundary & 149 & 8,297\\\bottomrule
+\end{tabularx}
+\end{table}
+The wash-in reduces the risk of treating tracks already active at the start of the archive as new entries. Requiring 28 complete calendar days makes the label observable. The final 149 exclusions prevent a training or validation label from extending into the next period. They remain in the audit tables.
+
+There are 450 breakthroughs among the 8,446 initially eligible IDs, including ten in the boundary group. The formal population therefore has 440 positives among 8,297 tracks, or 5.30\%. The older project dataset and legacy project have different model versions. The main report consistently follows the expanded version-173 pipeline.
+
+\subsection{Twenty-five first-week predictors}
+Each eligible ID becomes one row with 25 features. Five describe position, seven momentum, three relative distance to the Top 50 streaming threshold, and ten stability or observation coverage. These groups represent three distinct signals in the chart record: how strong the track is today, how that strength changes, and how much of the trajectory was observable. Appendix~\ref{app:features} gives the complete list.
+
+For observed ranks, overall rank speed is the negative ordinary least-squares slope against calendar-day index. Improving ranks give positive speed. Recent speed uses days 5--7, while acceleration compares recent speed with speed over days 1--3. Slopes use actual observed day numbers and require at least two valid points. Daily relative streams are
+\begin{equation}
+q_d=\frac{\text{track streams on day }d}{\text{streams of rank 50 on that same chart date}}.
+\end{equation}
+The denominator follows each day's chart, so a track can move closer to the threshold even when the stream count needed for rank 50 changes. End-point changes remain missing when a necessary observation is absent. Artist credits, titles, IDs, dates and future ranks are excluded from the main predictor allowlist. Figure~\ref{fig:feature-example} shows how calendar-day ranks and a moving stream threshold translate into model inputs for one frozen track example.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\linewidth]{feature_example.pdf}
+\caption{First-week feature calculation for \emph{The Days -- NOTION Remix}. Panel A shows observed ranks and fitted slopes. The negatives of the fitted slopes give overall and recent rank improvement per day. Panel B divides track streams by the same date's rank-50 stream count. Source: frozen chart case in Bonus r1 and the Stage 1 feature table.}
+\label{fig:feature-example}
+\end{figure}
+
+The example climbs from rank 176 to 122. The overall fitted improvement is 7.82 ranks per day, compared with 7.50 over D5--D7. Acceleration is $-5.50$ ranks per day as defined by the difference between the late and early fitted speeds. Its D7 streams are 65.1\% of that day's rank-50 stream count. The track ultimately breaks through at D24. The last fact describes the outcome and is excluded from its first-week features.
+
+Each fitted pipeline fills missing numeric values using training medians and adds indicators for columns missing during fitting. The final logistic model has 25 business features plus 15 indicators. A median is a numeric placeholder; the indicator retains the observation's missing status. Naive Bayes, nearest neighbors and logistic regression additionally use training-fitted standardization,
+$z_j=(x_j-\mu_j)/\sigma_j$. Trees use imputed inputs without scaling.
+
+The selected logistic, random-forest and boosting models give positive training tracks weight 2 and negatives weight 1. This is one of the early candidate settings. The selected decision tree, naive Bayes and nearest-neighbor methods use ordinary training weights. Evaluation preserves observed class proportions, and the pipeline introduces no synthetic or duplicated songs.
+
+\section{Prediction methods and experimental design}
+\subsection{Seven methods on the same forecasting task}
+\textbf{Day-7 rank rule.} This reference scores an observed track as $201-r_7$, with score zero when off-chart. Its 2023 cutoff of 90 means rank 111 or better. It measures what the latest position can achieve before adding full-week information.
+
+\textbf{Decision tree.} The tree chooses splits to reduce the weighted impurity of the child groups, using
+\begin{equation}
+G(t)=1-\sum_{c\in\{0,1\}}p_{c,t}^{\,2}.
+\end{equation}
+Validation selects maximum depth 6 and minimum leaf size 50. The fitted root splits rank gain, defined as first-day rank minus day-7 rank, at 48.5. This midpoint lies between observed integer gains of 48 and 49. Before later splits, the higher-gain branch contains 152 breakthroughs out of 376 training tracks, versus 150 out of 5,584 on the other branch. Final scores come from terminal leaves.
+
+\textbf{Gaussian naive Bayes.} We fit a mean and variance for each numeric input within each class and combine Gaussian likelihoods with the class prior,
+\begin{equation}
+P(Y=c\mid\mathbf z)\propto P(Y=c)\prod_j\mathcal N(z_j;\mu_{jc},\sigma_{jc}^{2}).
+\end{equation}
+Validation selects variance smoothing 0.01. The resulting two class scores provide the positive-class output.
+
+\textbf{Nearest neighbors.} The classifier compares standardized first-week profiles using Euclidean distance and scores a track by the fraction of successful neighbors,
+\begin{equation}
+d(\mathbf z,\mathbf z_i)=\sqrt{\sum_j(z_j-z_{ij})^2},
+\qquad s(\mathbf z)=\frac1{75}\sum_{i\in N_{75}(\mathbf z)}Y_i.
+\end{equation}
+Early validation selects 75 neighbors with uniform votes. Its cutoff is chosen separately on the 2023 scores.
+
+\textbf{Logistic regression.} We learn a coefficient for each standardized input and missing indicator,
+\begin{equation}
+u_i=\beta_0+\sum_j\beta_jz_{ij},\qquad s_i=\frac1{1+\exp(-u_i)}.
+\end{equation}
+Training minimizes weighted binary log loss with an L2 penalty proportional to $\|\boldsymbol\beta\|_2^2/C$. The selected setting uses $C=3$ and positive weight 2. Larger $C$ weakens regularization. The saved identifier \file{LR_06} denotes this candidate. Coefficients express conditional scoring associations.
+
+\textbf{Random forest.} The ensemble averages 160 trees trained on bootstrap samples, with a random feature subset at each split. The selected maximum depth is 8, minimum leaf size 15 and positive weight 2. It tests the effect of averaging several randomized trees.
+
+\textbf{Histogram gradient boosting.} This advanced ensemble adds trees to reduce log loss,
+\begin{equation}
+F_m(\mathbf x)=F_{m-1}(\mathbf x)+\eta h_m(\mathbf x),\qquad
+s_m(\mathbf x)=\frac1{1+\exp[-F_m(\mathbf x)]}.
+\end{equation}
+Continuous inputs are binned during split search. We use 140 iterations, learning rate 0.06 and minimum leaf size 20. Validation selects at most 15 leaves per tree, L2 regularization 3 and positive weight 2. The fitted first tree splits rank gain at 37 places. The settings are fixed before later evaluation.
+
+\subsection{Select the model before testing later years}
+We compare 34 candidate configurations using four forward folds with outer validation years 2019--2022. Each fold uses earlier fitting data, then an inner cutoff-selection interval of up to 180 days, then the outer annual validation. A training label must finish before the next stage begins. Imputation, missing indicators and standardization are fitted within each training subset.
+
+Candidates are ranked by mean outer-fold F1, then mean average precision (AP), then identifier. Logistic regression has the highest mean F1, 0.587, with standard deviation 0.051. We retain this earlier selection when examining later results.
+
+\begin{table}[htbp]\centering\small
+\caption{Final fitting, cutoff selection and evaluation roles.}\label{tab:split}
+\begin{tabularx}{\linewidth}{@{}lYrr@{}}\toprule
+Role & Calendar rule & Tracks & Positive\\\midrule
+Final training & Outcome completed before 1 Jan 2023 & 5,960 & 302\\
+Cutoff selection & 2023 prediction; outcome ends before 2024 & 687 & 35\\
+First evaluation & 2024 prediction; outcome ends before 2025 & 571 & 46\\
+Later evaluation & 1 Jan 2025--30 Oct 2026 prediction; full follow-up & 1,079 & 57\\\bottomrule
+\end{tabularx}
+\end{table}
+After fitting, each method scores the 2023 tracks once. Each distinct score is a candidate cutoff. A score at or above that cutoff produces an alert. We maximize F1 and choose the higher cutoff in a tie. The logistic cutoff is 0.55008888899186392. The same fitted model and cutoff are used in both later periods. These are historical evaluations from a shared archive; subsequent diagnostics are exploratory.
+
+\subsection{Metrics and their purpose}
+A true positive (TP) is a breakthrough alerted at day 7. A false positive (FP) is an alert without a breakthrough by day 28. A false negative (FN) is a missed breakthrough. We report
+\begin{equation}
+\mathrm{Precision}=\frac{TP}{TP+FP},\quad
+\mathrm{Recall}=\frac{TP}{TP+FN},\quad
+F_1=\frac{2TP}{2TP+FP+FN}.
+\end{equation}
+Precision asks how many alerts are correct. Recall asks how many actual breakthroughs are found. F1 is their harmonic mean and balances the two objectives. It is a declared study criterion; a real alert system with stated error costs could choose a different objective.
+
+AP summarizes precision as recall increases across the score ranking. It distinguishes improved ordering from improved decisions at one frozen cutoff. In 2025--2026, predicting no breakthrough for every track gives 94.7\% accuracy and zero recall. Accuracy alone is therefore insufficient. The classifier outputs are uncalibrated scores, particularly after class weighting.
+
+\input{results}
+\input{profiles}
+\input{preliminary_evidence}
+\input{bonus_models}
+\input{complexity}
+\input{bonus_operations}
+\input{discussion}
+\input{appendix}
+\end{document}
+

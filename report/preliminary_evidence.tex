@@ -1,0 +1,54 @@
+\section{Why the Original Model Gaps Need Further Study}\label{sec:evidence}
+The teacher asked why advanced methods produced results close to simpler ones. We examine four pieces of evidence. They support small F1 gains over a single tree, a substantial gain in ranking, and many shared misses with logistic regression. These findings constrain the explanation without identifying a single cause.
+
+\subsection{Separate ranking gains from cutoff-specific gains}
+In 2024, boosting finds 33 breakthroughs, the same number as the decision tree, and reduces false alerts from 27 to 21. F1 rises from 0.623 to 0.660. In 2025--2026, boosting finds 29 instead of 32 and reduces false alerts from 72 to 54. F1 rises from 0.398 to 0.414. The later trade-off improves precision at the cost of recall.
+
+The AP differences are larger. Boosting improves AP over the tree by 0.210 in 2024 and 0.193 in 2025--2026. The advanced model therefore provides a stronger ranking. Turning that ranking into alerts depends on a cutoff selected from only 35 positive validation tracks. Against logistic regression, boosting has lower AP and F1 in both periods. The interpretation depends on the chosen baseline and evaluation measure.
+
+\subsection{Quantify uncertainty with paired calendar months}
+For this report, we add an analysis of the saved song-level predictions. Within each evaluation period, we resample prediction calendar months with replacement. Each sampled month retains all its tracks, and both methods use exactly the same sampled tracks. We recompute the F1 and AP differences over 2,000 replicates with seed 20261207. There are 11 observed months in 2024 and 22 in 2025--2026. Table~\ref{tab:intervals} shows percentile 95\% intervals.
+\begin{table}[htbp]\centering\small
+\caption{Paired month-bootstrap differences. Positive values favor histogram boosting. The intervals condition on fitted models and frozen cutoffs.}\label{tab:intervals}
+\begin{tabular}{@{}llrr@{}}\toprule
+Comparison & Period & $\Delta F1$ [95\% interval] & $\Delta AP$ [95\% interval]\\\midrule
+Boosting $-$ tree & 2024 & $.037\ [-.044,.126]$ & $.210\ [.123,.303]$\\
+Boosting $-$ tree & 2025--2026 & $.017\ [-.048,.085]$ & $.193\ [.123,.294]$\\
+Boosting $-$ logistic & 2024 & $-.007\ [-.038,.030]$ & $-.052\ [-.108,.012]$\\
+Boosting $-$ logistic & 2025--2026 & $-.013\ [-.080,.053]$ & $-.037\ [-.082,.013]$\\\bottomrule
+\end{tabular}
+\end{table}
+
+The intervals for boosting's F1 gain over the tree include both gains and losses. Its AP intervals are above zero in these resamples. This supports improved ordering over the tree with uncertain improvement in the chosen alert measure. Relative to logistic regression, the observed losses also have intervals spanning zero. With 46 and 57 events, small differences are difficult to estimate precisely.
+
+Month resampling captures some same-month dependence. It omits uncertainty from model fitting, model selection and cutoff selection, and assumes independently resampled months. Dependence across adjacent months remains possible. The intervals describe these frozen evaluations and leave both superiority and equivalence uncertain.
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{paired_intervals.png}
+\caption{Paired differences with 95\% month-bootstrap intervals. The dashed line marks zero. The gain over the decision tree is clearer for AP than for F1.}\label{fig:paired}
+\end{figure}
+
+\subsection{Compare the songs that each method misses}
+In 2024, boosting and logistic regression both find 32 breakthroughs and both miss 13. Boosting alone finds one additional breakthrough. In 2025--2026, both find 24 and both miss 27; boosting alone finds five and logistic regression alone finds one. Boosting's extra later detections come with 54 false alerts, compared with 35 for logistic regression.
+
+Many successes remain hidden to both models despite different fitting mechanisms. This is consistent with a constraint in the information available at day 7. It leaves open the possibility that other models or new early data could recover some of these songs. The selected families also use different regularization and weighting settings, so this comparison assesses complete fitted pipelines rather than isolating architecture alone.
+
+\subsection{Change the inputs and locate the difficult events}
+We keep the selected logistic configuration and temporal roles fixed while comparing feature sets. The full 25-feature view improves F1 over a two-variable day-7 view from 0.596 to 0.667 in 2024 and from 0.370 to 0.427 in 2025--2026. Most of the improvement comes from fewer false alerts. The full week contains useful information.
+
+Four extra distance/velocity transformations and two artist-credit history counts are then added separately and together. Histories use dates strictly before prediction and exclude the current ID. None of these additions improves F1 over the original 25 features in either evaluation period. This supports retaining the original feature set for the current classifier, while the experiment remains exploratory.
+\begin{table}[htbp]\centering\small
+\caption{Logistic feature comparison, with each variant's cutoff selected on 2023 tracks.}\label{tab:ablation}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Feature set & Business features & 2024 F1 & 2025--2026 F1\\\midrule
+Day-7 position and off-chart flag & 2 & .596 & .370\\
+Original first-week features & 25 & .667 & .427\\
+Original + distance/velocity & 29 & .639 & .417\\
+Original + artist-credit history & 27 & .653 & .420\\
+Original + both groups & 31 & .622 & .411\\\bottomrule
+\end{tabular}
+\end{table}
+
+Timing supplies a further clue. In 2025--2026, day-7 logistic alerts recover 17/24 events first entering during days 8--14, 6/15 during days 15--21 and 2/18 during days 22--28. Late successes are particularly hard to infer from the early prefix. This motivates both the observed-path analysis and the later-check extension. Taken together, the evidence supports a plausible information-and-timing explanation for the limited gain from greater model complexity, while leaving the exact cause unresolved.
+
+
+\FloatBarrier

@@ -1,0 +1,8 @@
+# Install a platform-compatible torch build first. See README.md.
+torch==2.14.1
+tabm==0.0.3
+rtdl_num_embeddings==0.0.12
+numpy==2.3.2
+pandas==2.3.2
+scikit-learn==1.7.1
+joblib==1.5.2

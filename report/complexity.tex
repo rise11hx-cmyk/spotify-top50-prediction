@@ -1,0 +1,81 @@
+\section{Understanding the Limited Gains from Model Complexity}\label{sec:complexity}
+
+\subsection{What the follow-up tests}
+Why do more complex models fail to consistently outperform logistic regression for this target? The original results leave several possibilities. First-week feature engineering may give a linear model access to relationships that an ensemble would otherwise have to learn. Limited training events may favor regularization. Even well-fitted models may be constrained by the age of the information in the first-week prefix. Benchmark studies show that tabular model rankings depend on feature structure, dataset characteristics and tuning \cite{grinsztajn,mcelFresh}. Our experiments change these inputs within the Spotify task and track how the ranking responds.
+
+The follow-up was designed after the presentation, when the original evaluation outcomes and errors were already known. We recorded the primary design before fitting the new models. Its 2024 and 2025--2026 results are retrospective comparisons on the original cohorts. Neither later period selects a hyperparameter or a cutoff. After reading the primary timing results, we added a fixed-hyperparameter sensitivity with a second feature representation.
+
+We compare L2 logistic regression with histogram gradient boosting. Both use the same training IDs for a given experiment, the same median imputation and missing indicators fitted on training data, and unweighted binary log loss in the primary comparison. Logistic regression standardizes its inputs. We evaluate three logistic regularization values ($C=0.1,1,10$) and three boosting leaf limits (7, 15 and 31). Boosting uses 100 iterations, a learning rate of 0.06, L2 regularization of 3 and at least 20 samples per leaf. Each family and input cell selects by mean AP on the four 2019--2022 forward folds. Labels must finish before a fold's next time boundary. We refit on B, maximize F1 on C and keep the larger cutoff when several yield the same F1. The equal search budget controls the number of configurations evaluated. It cannot make the models' inductive biases or effective complexity identical.
+
+Average precision is our primary metric because breakthroughs are rare and the ordering is useful across alert budgets \cite{saito}. We report F1 at the C-frozen cutoffs as a secondary operational diagnostic. Contrasts compare scores on the same songs. The 95\% intervals use 3,000 paired percentile draws of complete calendar months by D7 enrollment date, preserving the prediction and label for each sampled track. As a sensitivity, we resample adjacent two-month blocks. These intervals condition on fitted models, thresholds and observed months. They describe variation within each evaluation and are not adjusted for multiple contrasts. They do not establish equivalence or include uncertainty from fitting or model selection.
+
+\subsection{Compare the feature representation and model together}
+The daily representation gives each model rank, log streams, streams relative to that day's Top 50 threshold, and a presence flag for each of days 1--7. This is 28 inputs from the same seven charts. The engineered representation is the original 25-feature summary, including trend, short-term acceleration, relative distance and stability. A combined view gives both to each family. All use the same D7 ID sets and D8--D28 labels.
+
+\begin{table}[htbp]\centering\small
+\caption{Controlled D7 experiment. AP for the same tracks under each representation. The model gap is boosting minus logistic regression.}
+\label{tab:features_followup}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+&\multicolumn{3}{c}{2024 (46 events)}&\multicolumn{3}{c}{2025--2026 (57 events)}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Input & Logistic & Boosting & Gap & Logistic & Boosting & Gap\\\midrule
+Daily observations & .687 & .718 & +.031 & .366 & .387 & +.021\\
+Engineered features & .723 & .662 & $-.062$ & .462 & .413 & $-.048$\\
+Both representations & .706 & .690 & $-.017$ & .445 & .401 & $-.045$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Boosting has a small AP lead on the daily inputs in both periods. Logistic regression leads on the engineered features in both. The interaction asks how much the boosting-minus-logistic gap changes when we replace daily observations with the engineered representation. The gap falls by 0.092 in 2024 (95\% interval $[-.181,-.004]$) and by 0.069 in 2025--2026 ($[-.173,.030]$). Two-month blocks give intervals $[-.170,-.014]$ and $[-.159,.031]$. Individual gaps have intervals spanning zero. The interaction has a clearer signal in 2024 than in the later period.
+
+Replacing the daily observations by the engineered set raises later-period logistic AP by 0.096 ($[.015,.160]$), compared with 0.026 ($[-.043,.080]$) for boosting. Adding the summaries to the daily inputs raises later logistic AP by 0.079 ($[.018,.128]$). Adding all daily positions back to the engineered logistic model supplies no clear AP improvement in either period. The features summarize the same chart history, so the gain reflects a change in representation, not more days of data. The results support the idea that explicit trends and distances help a regularized linear score use these data. They do not identify a sufficient set of features or prove that all predictive information is already captured. The fall in boosting AP on the engineered-only representation in 2024 also shows why the interaction cannot be attributed entirely to a gain for logistic regression.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.98\linewidth]{followup_features.pdf}
+\caption{D7 model gap by representation. The last row measures the change in the model gap when switching from daily to engineered inputs. Bars show paired one-month 95\% intervals.}
+\label{fig:follow_features}
+\end{figure}
+
+\subsection{Change available observations at a fixed prediction time}
+At day 14 or 21 we keep every track that has not yet entered the Top 50 through that day. The target is first entry after that landmark through day 28. The two arms contain exactly the same tracks, with identical outcomes, follow-up, time splits and daily input fields. The stale arm sees days 1--7 and the fresh arm sees the latest seven days, either days 8--14 or days 15--21. Both supply seven observations in a common format. Eligibility itself conveys survival to the landmark in both arms. Previous alerts do not remove tracks from these diagnostic risk sets. This design estimates the value of replacing the early window with a more recent one among still-eligible tracks. It does not measure the effect of waiting for all original D7 tracks.
+
+\begin{table}[htbp]\centering\small
+\caption{Conditional forecasting at later landmarks. Each row holds the event-free risk set and D28 deadline fixed. AP comparisons across rows also reflect different risk sets and remaining horizons.}
+\label{tab:timing_followup}
+\begin{tabular}{@{}llrrrrrr@{}}\toprule
+&&&& \multicolumn{2}{c}{Logistic AP}&\multicolumn{2}{c}{Boosting AP}\\
+\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Day&Period&At risk&Events&Stale&Fresh&Stale&Fresh\\\midrule
+14&2024&545&20&.287&.500&.325&.603\\
+14&2025--2026&1,055&33&.142&.253&.177&.419\\
+21&2024&535&10&.278&.411&.206&.462\\
+21&2025--2026&1,040&18&.111&.365&.104&.244\\\bottomrule
+\end{tabular}
+\end{table}
+
+All eight point estimates for fresh minus stale AP favor the more recent window. At day 14 boosting gains 0.278 in 2024 ($[.002,.457]$) and 0.243 in 2025--2026 ($[.064,.432]$). In the later period the fresh-window boosting model ranks better than fresh-window logistic regression by 0.166 ($[.035,.320]$), versus a gap of 0.035 with the stale data. The 2-month interval on the fresh gap is $[.021,.301]$. The interaction has a wider interval, $[-.005,.294]$ at one month, so the evidence on how much the gain depends on the model is weaker than the evidence for the fresh-window ranking in this cell. At day 21 in the same period the fresh-window ranking reverses in favor of logistic regression. Only 10 and 18 events remain in the two day-21 cohorts. Notice is also shorter by construction.
+
+The primary models tune separately for stale and fresh inputs. To assess how much that matters, we fixed both arms to the corresponding D7 B-fold setting and reran the comparison. With daily input, the later day-14 boosting advantage is still 0.149 ($[.031,.306]$). We also recomputed the original 25 summaries on the trailing seven days using the same feature definitions. This gives both models comparable summaries at each information age. At day 14 the later-period boosting-minus-logistic gap then falls to 0.072 ($[-.023,.171]$). Logistic regression gains 0.160 from fresh engineered input, and boosting gains 0.272. The day-14 result therefore shows an opportunity for additional complexity under one information representation. It offers no evidence of a general advantage at all checkpoints. Practical consequences also depend on how many alerts actually fire and how much advance notice they provide, which we examine in Section~\ref{sec:operations}.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=.88\linewidth]{followup_timing.pdf}
+\caption{Changing the observation window and changing the model at a fixed landmark. Bars show paired one-month 95\% intervals. D14 and D21 are separate tasks.}
+\label{fig:follow_timing}
+\end{figure}
+
+\subsection{Training events, score agreement and shifts across periods}
+We ran eight matched, nested draws at 25\% and 50\% of B within enrollment year and outcome, with 75 and 151 training events. The full set has 302 events. The drawings feed both D7 engineered models, retaining their settings selected in the primary B folds and refitting each C cutoff. Increasing the training sample improves later logistic AP from about 0.42 to 0.46. Boosting's later AP remains around 0.41--0.42 across the tested range, with more variation across reduced draws. In 2024 both models change little on average. The counts are small enough for sampling to matter, and the results give little support to the claim that supplying the observed increment of data would let boosting overtake logistic regression. A larger archive from a different period might change both the training size and the forecasting relationship. Our subsamples cannot isolate that possibility.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.98\linewidth]{followup_learning.pdf}
+\caption{D7 engineered-feature learning curves. Small points are matched subsample fits; larger markers are means. The full B run has one fit per model. The point spread describes variation over the training draws, rather than uncertainty from later test tracks.}
+\label{fig:follow_learning}
+\end{figure}
+
+With engineered features, the two D7 score rankings have Spearman correlations of 0.839 and 0.864. At their C cutoffs both models miss 13 of 46 breakthroughs in 2024 and 28 of 57 in the later period. The later day-14 fresh daily rankings correlate 0.496. Agreement at D7 need not persist after the information changes. Shared misses and their concentration among later first entries are consistent with weak early signals for these songs. The tests cannot reconstruct unobserved promotion, playlist placement or listener behavior.
+
+Both D7 engineered rankings deteriorate in the later period. The event rate falls from 8.06\% to 5.28\%. When we reweight each evaluation to the C rate of 5.09\%, the logistic AP decline remains from 0.645 to 0.456 and the boosting decline from 0.564 to 0.406. Holding the prior fixed in this way preserves the within-class score distributions. The remaining deterioration implies that the score distributions by outcome differ across periods. It does not distinguish feature-population shift, a changed feature--outcome relationship, composition of breakthrough timing or sampling variation \cite{datasetshift}. The separate calibration study provides another practical example of the difficulty of transferring a 2023 mapping to both evaluations.
+
+Finally, giving positive examples weight two in both D7 engineered fits reduces the AP gap in favor of logistic regression, but does not reverse it. Boosting's later F1 then rises above logistic regression's (0.438 versus 0.431), despite lower AP. This sensitivity holds the selected settings fixed and retunes only each C cutoff after reweighting. It shows why an alert advantage at one operating point gives limited evidence about ranking or architecture. A larger tuning budget, alternative losses and other model families are outside this controlled comparison.
+
+Taken together, these experiments favor two explanations. The engineered feature set makes a regularized linear score competitive when both models see only the first week. More recent chart measurements change conditional ranking more than switching models at the same information age in many of our cells. The size diagnostic gives weaker support to training scarcity as the primary explanation within this sample range. The positive boosting result at day 14 shows that extra complexity can pay off under a specific observation regime, while the representation sensitivity, later checkpoint reversal and uncertainty limit how far we can generalize it.
+\FloatBarrier

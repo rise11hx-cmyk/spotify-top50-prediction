@@ -1,0 +1,7 @@
+# Tested with Python 3.13. Install a suitable PyTorch build for the target device.
+-r frontier/requirements.txt
+tabicl==2.2.0
+einops==0.8.2
+scipy==1.16.1
+matplotlib==3.10.6
+threadpoolctl==3.6.0

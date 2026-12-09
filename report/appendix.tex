@@ -1,0 +1,72 @@
+\clearpage
+\appendix
+\section{Complete first-week predictor list}\label{app:features}
+All quantities refer to days 1--7 unless a shorter range is specified. Slopes use calendar-day indices and preserve gaps. The final logistic pipeline adds 15 missing indicators to these 25 business features.
+
+\begin{table}[htbp]\centering\footnotesize
+\caption{Ordered predictor allowlist and definitions.}
+\begin{tabularx}{\linewidth}{@{}p{22mm}p{46mm}Y@{}}\toprule
+Group & Feature & Meaning\\\midrule
+Position (5)&\file{day7_rank}&Observed rank on day 7.\\
+&\file{first_rank}&Rank at first visible entry.\\
+&\file{best_rank}&Best observed first-week rank.\\
+&\file{day7_log_streams}&$\log(1+\mathrm{streams})$ on day 7.\\
+&\file{mean_log_streams}&Mean observed daily log streams.\\\midrule
+Momentum (7)&\file{rank_gain}&Day-1 rank minus day-7 rank.\\
+&\file{rank_speed}&Negative rank slope over days 1--7.\\
+&\file{rank_recent_speed}&Negative rank slope over days 5--7.\\
+&\file{rank_acceleration}&Recent speed minus speed over days 1--3.\\
+&\file{stream_speed}&Log-stream slope over days 1--7.\\
+&\file{stream_recent_speed}&Log-stream slope over days 5--7.\\
+&\file{stream_recent_growth}&Day-7 streams/day-5 streams minus 1.\\\midrule
+Threshold (3)&\file{q_day7}&Day-7 streams relative to that date's rank-50 streams.\\
+&\file{q_speed}&Relative-stream ratio slope over days 1--7.\\
+&\file{q_recent_speed}&Ratio slope over days 5--7.\\\midrule
+Stability (10)&\file{day7_offchart}&Known absence from the complete day-7 chart.\\
+&\file{improving_pair_ratio}&Fraction of comparable adjacent-day pairs improving in rank.\\
+&\file{onchart_days}&Number of first-week chart appearances.\\
+&\file{longest_streak}&Longest uninterrupted on-chart run.\\
+&\file{exit_count}&On-chart to off-chart transitions.\\
+&\file{rank_std}&Sample standard deviation of observed ranks.\\
+&\file{log_stream_std}&Sample standard deviation of observed log streams.\\
+&\file{early_valid_n}&Observed days among days 1--3.\\
+&\file{recent_valid_n}&Observed days among days 5--7.\\
+&\file{comparable_pairs}&Adjacent calendar-day pairs with both ranks observed.\\\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+\clearpage
+\section{Evidence map and reproduction}
+The submission includes this report, editable LaTeX, the final presentation, source code and data. \file{RUNNING.md} gives the execution order. Source tables retain the original machine-readable split codes; the report uses years for evaluation periods.
+
+\begin{table}[htbp]\centering\footnotesize
+\caption{Principal evidence paths, relative to the submission root.}
+\begin{tabularx}{\linewidth}{@{}p{42mm}Y@{}}\toprule
+Evidence & Path\\\midrule
+Source and cohort audit & \file{source/stage1/stage1/data_quality.json}\\
+Feature definitions & \file{source/stage1/stage1/feature_dictionary.csv}\\
+Forward candidate selection & \file{source/stage2/results/A_candidate_folds.csv}\\
+Model settings and cutoffs & \file{source/stage2/results/model_config.json}\\
+Every scored method and ID & \file{source/stage2/results/all_model_predictions_DE.csv}\\
+Added paired intervals & \file{evidence/paired_month_bootstrap.csv}\\
+Shared detections and misses & \file{evidence/LR_HGB_positive_overlap.csv}\\
+Feature comparisons & \file{evidence/feature_comparison.csv}\\
+Frozen profile model & \file{source/stage3/results/clustering/frozen_model.json}\\
+Full prediction--profile join & \file{source/stage3/results/linkage/all_1650_predictions_with_part3.csv}\\
+Independent raw-data review & \file{source/stage3/audit/validation/review_checks.json}\\
+Bonus evidence catalog & \file{Bonus/docs/result_catalog.json}\\
+Advanced model per-track outputs & \file{Bonus/results/day7_scores.csv.gz}\\
+Repeated-alert policy decisions & \file{Bonus/monitoring/results/track_policies.csv.gz}\\
+New analysis protocol & \file{research/protocol.json}\\
+New analysis scores and intervals & \file{research/results/track_scores.csv.gz}; \file{research/results/paired_intervals.csv}\\
+Fixed-settings timing sensitivity & \file{research/results/timing_sensitivity/}\\
+Release integrity manifest & \file{FILE_MANIFEST.json}\\ \bottomrule
+\end{tabularx}
+\end{table}
+
+The classification audit reloads saved estimators, replays scores, enumerates validation cutoffs and reconciles confusion counts. The Part 3 audit reconstructs labels and seven-day profile windows from the raw archive. The report adds 2,000 paired month-bootstrap replicates. The original Stage 2 results also include a 1,000-replicate F1-only analysis with a different seed; both give the same qualitative uncertainty statement for F1.
+
+Bonus r1 includes the training and scoring programs, auxiliary calibration, eligibility, capacity and continuous-policy experiments, original inputs and per-track outputs. The compact edition can restore the official TabICLv2 weight using the pinned upstream URL and its SHA-256. The full edition includes the same binary.
+
+Integrity checks hash the released bytes. The numerical checks instead compare regenerated tables, preserve all ID, label and formal forecast decisions, and apply documented tolerances to continuous quantities. The original Stage 3 profile linkage uses the byte-verified historical Stage 2 handoff; the rebuilt Stage 2 predictions are checked independently against it. The follow-up experiment reproduces its results in a fresh directory using its own protocol and common month draws.
+
