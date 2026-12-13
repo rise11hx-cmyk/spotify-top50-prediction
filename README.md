@@ -59,3 +59,29 @@ Use [the reproduction guide](RUNNING.md) to rebuild the PDF or redraw the aggreg
 Hu Xing prepared the archive, cohort and feature engineering and led the advanced-tabular and repeated-alert analyses. Gao Xiaohan developed and evaluated the seven-method prediction pipeline. Lin Yanze developed the post-entry profiles and linked them back to the forecasts. The explanatory follow-up is joint project work, with the original one-third contribution shares retained.
 
 Methods draw on [TabM](https://arxiv.org/abs/2410.24210), [TabICLv2](https://arxiv.org/abs/2602.11139), and [landmarking](https://doi.org/10.1111/j.1467-9469.2006.00529.x). See the [report](Spotify_Top50_Prediction_Report.pdf) for the full bibliography and [data and model licensing](docs/DATA_AND_MODELS.md) for attribution.
+
+## Scope and limitations
+
+- One frozen chart snapshot (v173, 2017-01-01 to 2026-11-20). A fresh download will not reproduce these numbers.
+- The design is observational and time-ordered. Results describe association under the stated folds, not a causal effect of any feature.
+- The 2025–2026 period was examined after the 2024 evaluation; it is a later hold-out, not a preregistered test.
+- The monitoring comparison is retrospective. Notice times are computed from chart history, not from a deployed alerting system.
+- Exact retraining and per-track verification require an authorized coursework edition with the original handoffs. This public companion covers aggregate reproduction and frozen-evidence checks.
+
+## License
+
+Code and documentation are MIT (see [LICENSE](LICENSE)). The chart archive remains CC BY-SA 4.0 by its original author, and the TabICLv2 checkpoint remains BSD-3-Clause; see [NOTICE.md](NOTICE.md) and [data and model terms](docs/DATA_AND_MODELS.md). These licenses are separate: the MIT grant does not relicense upstream data or weights.
+
+## Citation
+
+```bibtex
+@software{hu2026spotifytop50,
+  title  = {Spotify Top 50 Prediction: Early Prediction of Spotify Global Top 50 Entry},
+  author = {Hu, Xing and Gao, Xiaohan and Lin, Yanze},
+  year   = {2026},
+  version = {1.0.0},
+  url    = {https://github.com/rise11hx-cmyk/spotify-top50-prediction}
+}
+```
+
+A machine-readable record is in [CITATION.cff](CITATION.cff).
