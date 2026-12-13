@@ -20,6 +20,7 @@ Do not open a public issue for a security problem; use the process in [SECURITY.
 - Add or update a test when behaviour changes.
 - Do not edit `README.md`: it is byte-pinned in `FILE_MANIFEST.json`. Put release metadata in `docs/MAINTENANCE.md`, or update the manifest in the same pull request and say so explicitly.
 - Do not add chart data, model checkpoints or large binaries. Link to the authorised source instead.
+- Dependency pins in `requirements.txt` and `Bonus/requirements.txt` are frozen: a bump changes numerical results and needs a full reproduction run plus a new release, not an automated update.
 
 ## License
 
