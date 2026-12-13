@@ -1,0 +1,46 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release-contract:
+    name: release contract (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Check frozen publication evidence
+        run: python repro/check_publication.py --manifest
+      - name: Run release contract tests
+        run: python -m unittest discover -s tests -v
+
+  refit-unit:
+    name: refit acceptance unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install test dependencies
+        run: python -m pip install "numpy==2.3.5" "scipy==1.16.3" "scikit-learn==1.7.2" "joblib==1.5.2"
+      - name: Run refit acceptance tests
+        run: python -m unittest discover -s Bonus/audit -p "test_*.py" -v
