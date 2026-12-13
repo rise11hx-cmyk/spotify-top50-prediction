@@ -1,0 +1,47 @@
+name: Reproduction problem
+description: A documented command does not reproduce the published result
+title: "[repro] "
+labels: ["reproduction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not paste credentials, personal data or private paths.
+        Run `python repro/check_publication.py --manifest` first and include its output.
+  - type: input
+    id: os
+    attributes:
+      label: OS and Python version
+      placeholder: "Windows 11, Python 3.12.7"
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      placeholder: "python repro/check_publication.py --manifest"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual output
+      description: Paste the last 30 lines, including the traceback.
+      render: shell
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed credentials and personal paths from the output
+          required: true
+        - label: I ran the command on a clean clone of this repository
+          required: false
