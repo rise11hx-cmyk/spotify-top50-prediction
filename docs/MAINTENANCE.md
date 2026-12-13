@@ -1,4 +1,8 @@
-# Maintenance, limitations and citation\n\n> This page carries the release metadata that the frozen `README.md` does not. The README is byte-pinned in `FILE_MANIFEST.json`; changing it would invalidate the v1.0.0 manifest check. A future documentation release can fold these sections into the README and regenerate the manifest.\n## Verification status
+# Maintenance, limitations and citation
+
+> This page carries the release metadata that the frozen `README.md` does not. The README is byte-pinned in `FILE_MANIFEST.json`; changing it would invalidate the v1.0.0 manifest check. A future documentation release can fold these sections into the README and regenerate the manifest.
+
+## Verification status
 
 | What | How | Result |
 | --- | --- | --- |
