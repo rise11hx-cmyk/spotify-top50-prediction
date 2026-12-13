@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this repository or its results, cite the release below."
+title: "Spotify Top 50 Prediction: Early Prediction of Spotify Global Top 50 Entry"
+version: "1.0.0"
+doi: ""
+date-released: "2026-12-09"
+license: MIT
+repository-code: "https://github.com/rise11hx-cmyk/spotify-top50-prediction"
+url: "https://github.com/rise11hx-cmyk/spotify-top50-prediction/releases/tag/v1.0.0"
+authors:
+  - family-names: "Hu"
+    given-names: "Xing"
+  - family-names: "Gao"
+    given-names: "Xiaohan"
+  - family-names: "Lin"
+    given-names: "Yanze"
+abstract: >-
+  A time-ordered study of whether a track first seen on the Spotify Global Top 200
+  enters the Global Top 50 within 21 days, covering feature representation,
+  model complexity, and retrospective monitoring.
+keywords:
+  - spotify
+  - time series
+  - tabular classification
+  - reproducibility
